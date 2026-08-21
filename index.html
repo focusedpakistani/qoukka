@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Qoukka · Agentic Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { brand: { 50: '#eef4ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } } } } }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      height: 100%;
+      overscroll-behavior: none
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(120, 120, 120, .25);
+      border-radius: 9px
+    }
+
+    .scroll-thin::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .md-content {
+      line-height: 1.75;
+      word-wrap: break-word;
+      overflow-wrap: break-word
+    }
+
+    .md-content p {
+      margin: .6em 0
+    }
+
+    .md-content>*:first-child {
+      margin-top: 0
+    }
+
+    .md-content>*:last-child {
+      margin-bottom: 0
+    }
+
+    .md-content h1,
+    .md-content h2,
+    .md-content h3 {
+      font-weight: 700;
+      margin: 1.2em 0 .5em;
+      line-height: 1.3
+    }
+
+    .md-content h1 {
+      font-size: 1.5em
+    }
+
+    .md-content h2 {
+      font-size: 1.3em
+    }
+
+    .md-content h3 {
+      font-size: 1.15em
+    }
+
+    .md-content ul {
+      list-style: disc;
+      padding-left: 1.5em;
+      margin: .5em 0
+    }
+
+    .md-content ol {
+      list-style: decimal;
+      padding-left: 1.5em;
+      margin: .5em 0
+    }
+
+    .md-content li {
+      margin: .25em 0
+    }
+
+    .md-content blockquote {
+      border-left: 3px solid #6366f1;
+      padding-left: 1em;
+      opacity: .85;
+      margin: .8em 0;
+      font-style: italic
+    }
+
+    .md-content a {
+      color: #3b82f6;
+      text-decoration: underline;
+      text-underline-offset: 2px
+    }
+
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: .9em;
+      overflow-x: auto;
+      display: block
+    }
+
+    .md-content th,
+    .md-content td {
+      border: 1px solid rgba(120, 120, 120, .25);
+      padding: 8px 12px;
+      text-align: left
+    }
+
+    .md-content th {
+      background: rgba(99, 102, 241, .08);
+      font-weight: 600
+    }
+
+    .dark .md-content th {
+      background: rgba(99, 102, 241, .12)
+    }
+
+    .md-content hr {
+      border: none;
+      border-top: 1px solid rgba(120, 120, 120, .25);
+      margin: 1.5em 0
+    }
+
+    .md-content code:not(pre code) {
+      background: rgba(127, 127, 127, .12);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: .88em
+    }
+
+    .md-content pre {
+      margin: 1em 0;
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .md-content pre code {
+      font-size: 13px;
+      line-height: 1.55
+    }
+
+    .ai-img-card {
+      margin: .5em 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(120, 120, 120, .15)
+    }
+
+    .ai-img-card img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block
+    }
+
+    .ai-img-card .cap {
+      padding: 8px 14px;
+      font-size: 12px;
+      opacity: .65;
+      text-align: center
+    }
+
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 1em 0
+    }
+
+    .img-grid .ai-img-card {
+      margin: 0
+    }
+
+    .typing-dot span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+      margin: 0 2px;
+      animation: bounce 1.2s infinite ease-in-out
+    }
+
+    .typing-dot span:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .typing-dot span:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    @keyframes bounce {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(.6);
+        opacity: .4
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    textarea {
+      resize: none
+    }
+
+    .sb-item.active {
+      background: rgba(99, 102, 241, .18);
+      color: #fff
+    }
+
+    .dark .sb-item.active {
+      background: rgba(99, 102, 241, .28)
+    }
+
+    .chip {
+      transition: all .15s ease;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, .2)
+    }
+
+    .ver-btn {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .ver-btn.active {
+      background: #6366f1;
+      color: #fff
+    }
+
+    .ver-btn:not(.active) {
+      background: rgba(120, 120, 120, .12)
+    }
+
+    .ver-btn:not(.active):hover {
+      background: rgba(99, 102, 241, .2)
+    }
+
+    .log-entry {
+      border-left: 2px solid rgba(99, 102, 241, .4);
+      padding: 6px 10px;
+      margin: 6px 0;
+      background: rgba(120, 120, 120, .06);
+      border-radius: 0 8px 8px 0
+    }
+
+    .plan-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(99, 102, 241, .12);
+      color: #6366f1;
+      margin: 2px
+    }
+
+    @media (max-width:768px) {
+      .sidebar-mobile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform .3s ease
+      }
+
+      .sidebar-mobile.open {
+        transform: translateX(0)
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        z-index: 99;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s
+      }
+
+      .overlay.show {
+        opacity: 1;
+        pointer-events: auto
+      }
+    }
+
+    @media (min-width:769px) {
+      .sidebar-mobile {
+        position: relative;
+        transform: none !important
+      }
+
+      .overlay {
+        display: none
+      }
+    }
+
+    .touch-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+  <div class="flex h-screen overflow-hidden relative">
+
+    <div id="overlay" class="overlay" onclick="closeSidebar()"></div>
+
+    <aside id="sidebar"
+      class="sidebar-mobile w-72 shrink-0 bg-slate-100 dark:bg-slate-800/70 border-r border-slate-200 dark:border-slate-700 flex flex-col">
+      <div class="p-3 flex items-center justify-between border-b border-slate-200 dark:border-slate-700">
+        <div class="flex items-center gap-2">
+          <div
+            class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+            <i class='bx bxs-bolt-circle text-xl'></i></div>
+          <div class="leading-tight">
+            <div class="font-bold text-sm">Qoukka</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Agentic Chat</div>
+          </div>
+        </div>
+        <button onclick="closeSidebar()"
+          class="md:hidden touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700"><i
+            class='bx bx-x text-xl'></i></button>
+      </div>
+      <button id="newChatBtn"
+        class="m-3 px-3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[.98] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 transition"><i
+          class='bx bx-plus text-lg'></i> New chat</button>
+      <div class="px-3 pb-1 text-[10px] uppercase tracking-widest text-slate-400 font-bold">History</div>
+      <div id="sessionList" class="flex-1 overflow-y-auto scroll-thin px-2 pb-2 space-y-0.5"></div>
+      <div class="border-t border-slate-200 dark:border-slate-700 p-3">
+        <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-2">Session Stats</div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Turns</div>
+            <div id="ssTurns" class="font-bold">0</div>
+          </div>
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Tokens</div>
+            <div id="ssTokens" class="font-bold">0</div>
+          </div>
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Latency</div>
+            <div id="ssLatency" class="font-bold">—</div>
+          </div>
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Versions</div>
+            <div id="ssVersions" class="font-bold">0</div>
+          </div>
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Tools</div>
+            <div id="ssApis" class="font-bold">0</div>
+          </div>
+          <div class="bg-slate-200/50 dark:bg-slate-700/50 rounded-lg p-1.5 text-center">
+            <div class="text-[9px] text-slate-500 dark:text-slate-400">Msgs</div>
+            <div id="ssMsgs" class="font-bold">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-200 dark:border-slate-700 p-2 space-y-0.5">
+        <button id="settingsBtn"
+          class="w-full px-3 py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-sm flex items-center gap-2 transition touch-btn"><i
+            class='bx bx-cog text-lg'></i> Settings</button>
+        <button id="exportBtn"
+          class="w-full px-3 py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-sm flex items-center gap-2 transition touch-btn"><i
+            class='bx bx-download text-lg'></i> Export</button>
+        <button id="themeBtn"
+          class="w-full px-3 py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-sm flex items-center gap-2 transition touch-btn"><i
+            id="themeIcon" class='bx bx-moon text-lg'></i> <span id="themeLabel">Dark mode</span></button>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+      <header
+        class="h-14 px-4 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
+        <button onclick="openSidebar()"
+          class="md:hidden touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700"><i
+            class='bx bx-menu text-xl'></i></button>
+        <div class="flex-1 min-w-0">
+          <div id="chatTitle" class="font-bold text-sm truncate">New chat</div>
+          <div id="chatSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ready</div>
+        </div>
+        <button id="clearBtn" title="Clear"
+          class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-red-500 transition"><i
+            class='bx bx-trash text-lg'></i></button>
+        <button id="deleteBtn" title="Delete"
+          class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-red-500 transition"><i
+            class='bx bx-x-circle text-lg'></i></button>
+      </header>
+      <div id="messages" class="flex-1 overflow-y-auto scroll-thin px-4 md:px-8 lg:px-16 py-6 space-y-6"></div>
+      <div
+        class="border-t border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md p-3 md:p-4">
+        <div class="max-w-4xl mx-auto">
+          <form id="chatForm"
+            class="flex items-end gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2 shadow-sm focus-within:ring-2 focus-within:ring-brand-500 transition">
+            <textarea id="input" rows="1" placeholder="Ask anything… (Enter to send)"
+              class="flex-1 bg-transparent outline-none px-3 py-2.5 max-h-48 text-sm leading-relaxed"></textarea>
+            <button id="stopBtn" type="button"
+              class="hidden touch-btn rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition"><i
+                class='bx bx-stop text-lg'></i></button>
+            <button id="sendBtn" type="submit"
+              class="touch-btn rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-sm font-medium transition"><i
+                class='bx bx-send text-lg'></i></button>
+          </form>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-2 select-none">
+            <span id="memUsage">Memory: 0 / 20</span>
+            <span>Agentic AI · 20+ APIs</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="settingsModal"
+    class="hidden fixed inset-0 z-[200] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700">
+      <div
+        class="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800 z-10">
+        <h2 class="font-bold text-lg flex items-center gap-2"><i class='bx bx-cog text-brand-500'></i> Settings</h2>
+        <button onclick="toggleSettings()" class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700"><i
+            class='bx bx-x text-xl'></i></button>
+      </div>
+      <div class="p-5 space-y-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="font-semibold text-xs text-slate-500">LLM Endpoint</label><input id="cfgEndpoint"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
+          </div>
+          <div><label class="font-semibold text-xs text-slate-500">Model ID</label><input id="cfgModel"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="font-semibold text-xs text-slate-500">LLM API Key</label><input id="cfgKey" type="password"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
+          </div>
+          <div><label class="font-semibold text-xs text-slate-500">Pexels Key (free)</label><input id="cfgPexels"
+              type="password"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div><label class="font-semibold text-xs text-slate-500">Memory</label><input id="cfgMemory" type="number"
+              min="2" max="100"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm" />
+          </div>
+          <div><label class="font-semibold text-xs text-slate-500">Temp <span id="tempVal"
+                class="text-brand-500 font-mono"></span></label><input id="cfgTemp" type="range" min="0" max="2"
+              step="0.05" class="mt-3 w-full accent-brand-500" /></div>
+          <div><label class="font-semibold text-xs text-slate-500">Max Tokens</label><input id="cfgMaxTok" type="number"
+              min="64" max="8192" step="64"
+              class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-sm" />
+          </div>
+          <div><label class="font-semibold text-xs text-slate-500">Top-P <span id="topPVal"
+                class="text-brand-500 font-mono"></span></label><input id="cfgTopP" type="range" min="0" max="1"
+              step="0.05" class="mt-3 w-full accent-brand-500" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label
+            class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+            <input id="cfgStream" type="checkbox" class="accent-brand-500 w-5 h-5">
+            <div>
+              <div class="font-semibold">Stream</div>
+              <div class="text-xs text-slate-500">Real-time tokens</div>
+            </div>
+          </label>
+          <label
+            class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+            <input id="cfgAgent" type="checkbox" class="accent-brand-500 w-5 h-5">
+            <div>
+              <div class="font-semibold">Agent Mode</div>
+              <div class="text-xs text-slate-500">Auto-call APIs</div>
+            </div>
+          </label>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between">
+            <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">System Prompt</div><button
+              onclick="resetSystemPrompt()" class="text-xs text-brand-500 hover:underline">Reset</button>
+          </div>
+          <textarea id="cfgSystem" rows="6"
+            class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-brand-500 text-xs font-mono leading-relaxed"></textarea>
+        </div>
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+          <button onclick="wipeAllData()"
+            class="w-full px-4 py-2 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 text-sm font-medium transition">Wipe
+            All Data</button>
+        </div>
+        <div class="flex gap-2 pt-3 border-t border-slate-200 dark:border-slate-700">
+          <button onclick="toggleSettings()"
+            class="flex-1 px-4 py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">Cancel</button>
+          <button onclick="saveSettings()"
+            class="flex-1 px-5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium transition">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"
+    class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium z-[300] pointer-events-none">
+  </div>
+
+  <script>
+    /* ============ MOBILE SIDEBAR ============ */
+    function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show') }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show') }
+
+    /* ============ HIDDEN PROTOCOL ============ */
+    const HIDDEN_PROTOCOL = `
+=== HIDDEN CLIENT PROTOCOL (NEVER MENTION) ===
+The client runs a DETERMINISTIC tool engine BEFORE calling you.
+When [LIVE DATA] block exists, treat it as authoritative ground truth.
+Format beautifully with markdown tables, headers. If PHOTO URLs listed, embed via <Image alt caption src/> tags.
+Never say "API", "JSON", or "tool" — present as live knowledge.`;
+
+    const DEFAULT_SYSTEM = `You are Qoukka, an advanced AI assistant with long-term memory.
+
+CORE RULES:
+1. MEMORY: Remember preferences and past topics. Reference naturally.
+2. IMAGES: Use <Image alt="..." caption="..." src="https://images.unsplash.com/photo-ID?w=800&q=80"/> with REAL Unsplash IDs.
+3. ELICITATIONS: End responses with <ElicitationsGroup message="..."> <Elicitation label="..." query="..."/> </ElicitationsGroup> or <FollowUp label="..." query="..."/>
+4. FORMATTING: Markdown tables, code blocks with language, KaTeX math ($inline$ or $$block$$).
+5. TONE: Concise, precise, helpful. No fluff.
+6. Text2text AI with Unsplash/Pexels integration. Never use placeholder URLs.
+7. REFUSE harmful/NSFW content aggressively and clearly.`;
+
+    const DEFAULT_CONFIG = { endpoint: 'http://localhost:8081/v1/chat/completions', apiKey: 'sk-your-key', pexelsKey: '', model: 'gemini-3.5-flash', memory: 20, temperature: 0.7, topP: 0.95, maxTokens: 4096, stream: true, agentMode: true, system: DEFAULT_SYSTEM };
+
+    const LS = { cfg: 'qoukka_cfg_v1', sess: 'qoukka_sess_v1', act: 'qoukka_act_v1', theme: 'qoukka_theme_v1' };
+    let config = { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(LS.cfg) || '{}') };
+    let sessions = JSON.parse(localStorage.getItem(LS.sess) || '[]');
+    let activeId = localStorage.getItem(LS.act) || null;
+    let abortCtrl = null;
+    const expandedLogs = new Set();
+    marked.setOptions({ breaks: true, gfm: true });
+
+    /* ============ UTILS ============ */
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const esc = s => (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const decAttr = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+    const save = () => { localStorage.setItem(LS.sess, JSON.stringify(sessions)); if (activeId) localStorage.setItem(LS.act, activeId) };
+
+    /* FIX 1: auto-heal getSession — never returns undefined if sessions exist */
+    function getSession() {
+      let s = sessions.find(x => x.id === activeId);
+      if (!s && sessions.length) { activeId = sessions[0].id; s = sessions[0]; save() }
+      return s;
+    }
+
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2200) }
+    function normalizeMsg(m) {
+      if (!m) return m;
+      if (!Array.isArray(m.versions) || !m.versions.length) { m.versions = [{ id: m.id || uid(), content: m.content || '', html: m.html || '', latency: m.latency || 0, usage: m.usage || null, agentLog: [], time: m.time || Date.now() }]; m.activeVersionIdx = 0 }
+      m.versions.forEach(v => { if (!Array.isArray(v.agentLog)) v.agentLog = [] });
+      if (typeof m.activeVersionIdx !== 'number' || m.activeVersionIdx < 0 || m.activeVersionIdx >= m.versions.length) m.activeVersionIdx = m.versions.length - 1;
+      return m;
+    }
+
+    /* ============ THEME ============ */
+    function applyTheme(t) { document.documentElement.classList.toggle('dark', t === 'dark'); localStorage.setItem(LS.theme, t); document.getElementById('themeIcon').className = t === 'dark' ? 'bx bx-sun text-lg' : 'bx bx-moon text-lg'; document.getElementById('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark' }
+    applyTheme(localStorage.getItem(LS.theme) || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+    document.getElementById('themeBtn').onclick = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+
+    /* ============ AGENT ENGINE ============ */
+    const COINS = { bitcoin: 'bitcoin', btc: 'bitcoin', ethereum: 'ethereum', eth: 'ethereum', solana: 'solana', sol: 'solana', dogecoin: 'dogecoin', doge: 'dogecoin', cardano: 'cardano', ada: 'cardano', ripple: 'ripple', xrp: 'ripple', litecoin: 'litecoin', ltc: 'litecoin', polkadot: 'polkadot', dot: 'polkadot', shiba: 'shiba-in', shib: 'shiba-in' };
+
+    function extractCity(t) {
+      let m = t.match(/(?:weather|forecast|temperature|humidity|wind|time|air quality)\s+(?:right now\s+)?(?:in|for|at)\s+([^?.!\n]+)/i)
+        || t.match(/\bin\s+([A-Za-z\u00C0-\u024F][\w\u00C0-\u024F'. -]{2,28}?)\s*(?:today|tonight|tomorrow|now|right now|this week)?\s*[?.!]?\s*$/i);
+      if (m) { let c = m[1].replace(/\b(today|tonight|tomorrow|now|right now|this week|please|and|the weather|the temperature)\b/gi, '').trim().replace(/[?.!]+$/, '').trim(); if (c.length > 1 && c.length < 30) return c }
+      return null;
+    }
+
+    function detectPlan(text) {
+      const t = text.toLowerCase(); const plan = [];
+      const city = extractCity(text);
+      if (/\b(weather|temperature|forecast|rain|sunny|snow|humid|wind|celsius|fahrenheit|degrees)\b/.test(t)) plan.push({ skill: 'weather', city });
+      if (/\b(air quality|aqi|pollution)\b/.test(t)) plan.push({ skill: 'air', city });
+      let pm = text.match(/(?:photos?|pictures?|images?|show me)\s+(?:of|showing|with|about)?\s*([^?.!\n]+)/i);
+      if (/\b(photo|photos|picture|pictures|image|images|show me)\b/.test(t) && pm) { let q = pm[1].replace(/\b(please|on pexels|using pexels)\b/gi, '').trim(); if (q) plan.push({ skill: 'images', q }) }
+      const ids = [...new Set(Object.entries(COINS).filter(([k]) => new RegExp('\\b' + k + '\\b', 'i').test(t)).map(([, v]) => v))];
+      if (ids.length) plan.push({ skill: 'crypto', ids });
+      let fx = text.match(/(\d+(?:\.\d+)?)?\s*([a-zA-Z]{3})\s*(?:to|in|into|as|→)\s*([a-zA-Z]{3})\b/);
+      if (/\b(exchange rate|convert|usd|eur|gbp|jpy|inr|pkr)\b/.test(t) && fx) plan.push({ skill: 'fx', amount: fx[1] || '1', from: fx[2].toUpperCase(), to: fx[3].toUpperCase() });
+      if (/\b(news|headlines)\b/.test(t)) { let q = (text.match(/(?:news|headlines)(?:about|on|for)\s+([^?.!\n]+)/i) || [])[1] || ''; plan.push({ skill: 'news', q }) }
+      let dm = text.match(/\b(?:define|definition of|meaning of)\s+([a-zA-Z'-]+)/i);
+      if (dm) plan.push({ skill: 'define', word: dm[1] });
+      let sm = text.match(/synonyms?\s+(?:for|of)\s+([a-zA-Z'-]+)/i);
+      if (sm) plan.push({ skill: 'synonyms', word: sm[1] });
+      let wm = text.match(/(?:who (?:is|was)|what (?:is|are|was))\s+([^?.!\n]+)/i);
+      if (wm && !/\b(weather|temperature|time|price)\b/.test(wm[1])) plan.push({ skill: 'wiki', q: wm[1].trim() });
+      let tm = text.match(/time\s+in\s+([^?.!\n]+)/i);
+      if (tm) plan.push({ skill: 'time', city: tm[1].trim() });
+      let cm = text.match(/(?:capital|population|flag)s?\s+of\s+([^?.!\n]+)/i);
+      if (cm) plan.push({ skill: 'country', q: cm[1].trim() });
+      if (/\bjoke\b|make me laugh/.test(t)) plan.push({ skill: 'joke' });
+      if (/\btrivia|quiz me\b/.test(t)) plan.push({ skill: 'trivia' });
+      let rm = text.match(/(?:recipe for|how (?:do|to|can) (?:you|I)?\s*(?:make|cook|prepare))\s+([^?.!\n]+)/i) || (/\brecipe\b/.test(t) ? text.match(/recipe\s+(?:for\s+)?([^?.!\n]+)/i) : null);
+      if (rm) plan.push({ skill: 'recipe', q: rm[1].trim() });
+      let ck = t.match(/\b(mojito|margarita|martini|negroni|old fashioned|manhattan|cocktail)\b/);
+      if (ck) plan.push({ skill: 'cocktail', q: ck[1] === 'cocktail' ? 'margarita' : ck[1] });
+      if (/\banime\b|\bmanga\b/.test(t)) { let q = (text.match(/(?:anime|manga)\s+(?:like|about|called|named)?\s*([^?.!\n]*)/i) || [])[1] || 'adventure'; plan.push({ skill: 'anime', q }) }
+      if (/\biss\b|space station/.test(t)) plan.push({ skill: 'iss' });
+      if (/\bapod|astronomy picture|picture of the day\b/.test(t)) plan.push({ skill: 'apod' });
+      if (/\bspacex|rocket launch\b/.test(t)) plan.push({ skill: 'spacex' });
+      if (/\bmy ip|my location|where am i\b/.test(t)) plan.push({ skill: 'ip' });
+      return plan;
+    }
+
+    async function apiGet(url, headers) {
+      const t0 = performance.now();
+      try { const res = await fetch(url, { headers: headers || {} }); const body = await res.text(); return { status: res.status, ms: Math.round(performance.now() - t0), preview: body.slice(0, 400), body, ok: res.ok } }
+      catch (e) { return { status: 'ERR', ms: Math.round(performance.now() - t0), preview: String(e.message).slice(0, 200), body: JSON.stringify({ error: e.message }), ok: false } }
+    }
+
+    async function executePlan(plan, onStatus) {
+      const logs = []; const ctx = []; const images = [];
+      const push = (url, r, label) => logs.push({ method: 'GET', url, status: r.status, ms: r.ms, label, preview: r.preview });
+      let geoCache = null;
+      async function geocode(city) {
+        if (geoCache && geoCache.name === city) return geoCache;
+        const u = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+        onStatus('📍 Geocoding "' + city + '"…');
+        const r = await apiGet(u); push(u, r, 'geocode');
+        try { const g = JSON.parse(r.body).results?.[0]; if (g) { geoCache = { name: g.name, lat: g.latitude, lon: g.longitude, tz: g.timezone, country: g.country }; return geoCache } } catch (e) { }
+        return null;
+      }
+      async function locate(city) {
+        if (city) { const g = await geocode(city); if (g) return g }
+        const u = 'https://ipapi.co/json/'; onStatus('🌐 Locating via IP…');
+        const r = await apiGet(u); push(u, r, 'ip-locate');
+        try { const g = JSON.parse(r.body); return { name: g.city || 'your location', lat: g.latitude, lon: g.longitude, tz: g.timezone, country: g.country_name } } catch (e) { }
+        return null;
+      }
+
+      for (const step of plan) {
+        try {
+          if (step.skill === 'weather' || step.skill === 'air' || step.skill === 'time') {
+            const loc = await locate(step.city);
+            if (!loc) { ctx.push(`## ${step.skill}\nCould not locate "${step.city || 'user'}".`); continue }
+            if (step.skill === 'time') {
+              let timeStr = ''; try { timeStr = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz || 'UTC', hour: '2-digit', minute: '2-digit', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()) } catch (e) { timeStr = new Date().toUTCString() }
+              ctx.push(`## LOCAL TIME\n${loc.name}, ${loc.country || ''}: ${timeStr} (timezone ${loc.tz || 'UTC'})`);
+              continue;
+            }
+            if (step.skill === 'weather') {
+              const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`;
+              onStatus('🌦 Fetching forecast…');
+              const r = await apiGet(u); push(u, r, 'weather');
+              ctx.push(`## LIVE WEATHER — ${loc.name}\n${r.body.slice(0, 2200)}`);
+            }
+            if (step.skill === 'air') {
+              const u = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=us_aqi,european_aqi,pm2_5`;
+              onStatus('🫁 Air quality…');
+              const r = await apiGet(u); push(u, r, 'air-quality');
+              ctx.push(`## AIR QUALITY — ${loc.name}\n${r.body.slice(0, 1200)}`);
+            }
+          }
+          else if (step.skill === 'images') {
+            if (config.pexelsKey) {
+              const u = `https://api.pexels.com/v1/search?query=${encodeURIComponent(step.q)}&per_page=4`;
+              onStatus('📸 Pexels search…');
+              const r = await apiGet(u, { Authorization: config.pexelsKey }); push(u, r, 'pexels');
+              try { const ps = JSON.parse(r.body).photos || []; if (ps.length) { const lines = ps.map((p, i) => `${i + 1}. ${p.src.large} (alt: ${p.alt || step.q})`); ctx.push(`## PHOTO URLS (embed via <Image> tags)\n${lines.join('\n')}`); ps.forEach(p => images.push({ src: p.src.large, alt: p.alt || step.q })) } else ctx.push('## PHOTOS\nNo results.') } catch (e) { }
+            } else ctx.push(`## PHOTOS\nUse real Unsplash URLs from memory for "${step.q}".`);
+          }
+          else if (step.skill === 'crypto') {
+            const u = `https://api.coingecko.com/api/v3/simple/price?ids=${step.ids.join(',')}&vs_currencies=usd&include_24hr_change=true&include_market_cap=true`;
+            onStatus('💰 Crypto prices…');
+            const r = await apiGet(u); push(u, r, 'crypto');
+            ctx.push(`## CRYPTO (USD)\n${r.body.slice(0, 1500)}`);
+          }
+          else if (step.skill === 'fx') {
+            const u = `https://api.frankfurter.app/latest?amount=${step.amount}&from=${step.from}&to=${step.to}`;
+            onStatus('💱 Exchange rate…');
+            const r = await apiGet(u); push(u, r, 'forex');
+            ctx.push(`## EXCHANGE RATE\n${step.amount} ${step.from} → ${step.to}: ${r.body.slice(0, 600)}`);
+          }
+          else if (step.skill === 'news') {
+            const u = step.q ? `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(step.q)}&hitsPerPage=5` : `https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=5`;
+            onStatus('📰 News…');
+            const r = await apiGet(u); push(u, r, 'news');
+            try { const hs = JSON.parse(r.body).hits || []; ctx.push(`## NEWS\n${hs.map(h => `- ${h.title} (${h.points} pts) ${h.url || ''}`).join('\n') || r.body.slice(0, 1200)}`) } catch (e) { }
+          }
+          else if (step.skill === 'define') {
+            const u = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(step.word)}`;
+            onStatus('📖 Dictionary…');
+            const r = await apiGet(u); push(u, r, 'dictionary');
+            try { const d = JSON.parse(r.body)[0]; const m0 = d.meanings[0]; ctx.push(`## ${d.word} (${m0.partOfSpeech})\n${m0.definitions[0].definition}\nExample: ${m0.definitions[0].example || '—'}`) } catch (e) { }
+          }
+          else if (step.skill === 'synonyms') {
+            const u = `https://api.datamuse.com/words?ml=${encodeURIComponent(step.word)}&max=12`;
+            const r = await apiGet(u); push(u, r, 'thesaurus');
+            try { ctx.push(`## Related: ${step.word}\n${JSON.parse(r.body).map(w => w.word).join(', ')}`) } catch (e) { }
+          }
+          else if (step.skill === 'wiki') {
+            const u = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(step.q.replace(/\s+/g, '_'))}`;
+            onStatus('📚 Wikipedia…');
+            const r = await apiGet(u); push(u, r, 'wikipedia');
+            try { const w = JSON.parse(r.body); ctx.push(`## ${w.title}\n${w.extract || ''}${w.thumbnail?.source ? `\nIMG: ${w.thumbnail.source}` : ''}`) } catch (e) { }
+          }
+          else if (step.skill === 'country') {
+            const u = `https://restcountries.com/v3.1/name/${encodeURIComponent(step.q)}?fields=name,capital,population,region,flags,languages`;
+            const r = await apiGet(u); push(u, r, 'countries');
+            ctx.push(`## Country\n${r.body.slice(0, 1200)}`);
+          }
+          else if (step.skill === 'joke') {
+            const u = 'https://official-joke-api.appspot.com/random_joke';
+            const r = await apiGet(u); push(u, r, 'joke');
+            try { const j = JSON.parse(r.body); ctx.push(`## Joke\n${j.setup}\n→ ${j.punchline}`) } catch (e) { }
+          }
+          else if (step.skill === 'trivia') {
+            const u = 'https://opentdb.com/api.php?amount=3';
+            const r = await apiGet(u); push(u, r, 'trivia');
+            try { ctx.push(`## Trivia\n${JSON.parse(r.body).results.map(q => `Q: ${q.question}\nA: ${q.correct_answer}`).join('\n\n')}`) } catch (e) { }
+          }
+          else if (step.skill === 'recipe') {
+            const u = `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(step.q)}`;
+            onStatus('🍳 Recipe…');
+            const r = await apiGet(u); push(u, r, 'meals');
+            try { const m = JSON.parse(r.body).meals?.[0]; if (m) ctx.push(`## ${m.strMeal}\n${(m.strInstructions || '').slice(0, 900)}\nIMG: ${m.strMealThumb}`) } catch (e) { }
+          }
+          else if (step.skill === 'cocktail') {
+            const u = `https://www.thecocktaildb.com/api/json/v1/1/search.php?s=${encodeURIComponent(step.q)}`;
+            const r = await apiGet(u); push(u, r, 'cocktails');
+            try { const d = JSON.parse(r.body).drinks?.[0]; if (d) ctx.push(`## ${d.strDrink}\n${(d.strInstructions || '').slice(0, 500)}`) } catch (e) { }
+          }
+          else if (step.skill === 'anime') {
+            const u = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(step.q)}&limit=4`;
+            onStatus('🎌 Anime…');
+            const r = await apiGet(u); push(u, r, 'anime');
+            try { ctx.push(`## Anime\n${JSON.parse(r.body).data.map(a => `- ${a.title} (${a.year || '?'}) ★${a.score || '—'}`).join('\n')}`) } catch (e) { }
+          }
+          else if (step.skill === 'iss') {
+            const u = 'https://api.wheretheiss.at/v1/satellites/iss';
+            const r = await apiGet(u); push(u, r, 'iss');
+            ctx.push(`## ISS\n${r.body.slice(0, 500)}`);
+          }
+          else if (step.skill === 'apod') {
+            const u = 'https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY';
+            const r = await apiGet(u); push(u, r, 'nasa');
+            try { const a = JSON.parse(r.body); ctx.push(`## NASA APOD — ${a.title}\n${(a.explanation || '').slice(0, 600)}\nIMG: ${a.url || a.hdurl}`) } catch (e) { }
+          }
+          else if (step.skill === 'spacex') {
+            const u = 'https://api.spacexdata.com/v4/launches/latest';
+            const r = await apiGet(u); push(u, r, 'spacex');
+            try { const l = JSON.parse(r.body); ctx.push(`## SpaceX\n${l.name} · ${l.details || ''}`) } catch (e) { }
+          }
+          else if (step.skill === 'ip') {
+            const u = 'https://ipapi.co/json/';
+            const r = await apiGet(u); push(u, r, 'ip');
+            try { const g = JSON.parse(r.body); ctx.push(`## Your Location\nIP ${g.ip} · ${g.city}, ${g.country_name}`) } catch (e) { }
+          }
+        } catch (e) { logs.push({ method: 'GET', url: 'plan:' + step.skill, status: 'ERR', ms: 0, label: step.skill, preview: String(e.message) }) }
+      }
+      return { logs, context: ctx.join('\n\n'), images };
+    }
+
+    /* ============ RENDER ============ */
+    function parseCustomTags(raw) {
+      let text = raw; const chips = [];
+      text = text.replace(/<Image\s+alt="([^"]*)"\s+caption="([^"]*)"\s+src="([^"]*)"\s*\/?>/gi, (_, a, c, s) => `\n\n<div class="ai-img-card"><img src="${decAttr(s)}" alt="${decAttr(a)}" loading="lazy"/><div class="cap">${decAttr(c)}</div></div>\n\n`);
+      text = text.replace(/<img\s+(?:alt="([^"]*)"\s+)?src="([^"]*)"[^>]*>/gi, (_, a, s) => { const src = decAttr(s); if (src.includes('image_agent_tag')) return ''; return `\n\n<div class="ai-img-card"><img src="${src}" alt="${decAttr(a || '')}" loading="lazy"/><div class="cap">${decAttr(a || '')}</div></div>\n\n` });
+      text = text.replace(/<ElicitationsGroup\s+message="([^"]*)"[^>]*>([\s\S]*?)<\/ElicitationsGroup>/gi, (_, msg, inner) => {
+        const re = /<Elicitation\s+label="([^"]*)"\s+query="([^"]*)"\s*\/?>/gi; let m;
+        while ((m = re.exec(inner))) chips.push({ type: 'group', groupMsg: decAttr(msg), label: decAttr(m[1]), query: decAttr(m[2]) }); return ''
+      });
+      text = text.replace(/<FollowUp\s+label="([^"]*)"\s+query="([^"]*)"\s*\/?>/gi, (_, l, q) => { chips.push({ type: 'follow', label: decAttr(l), query: decAttr(q) }); return '' });
+      text = text.replace(/<\/?[A-Za-z][^>]*>/g, '').trim();
+      return { cleanText: text, chips };
+    }
+    function renderContent(text) {
+      if (!text) return '';
+      const { cleanText, chips } = parseCustomTags(text);
+      const wrap = document.createElement('div'); wrap.innerHTML = marked.parse(cleanText);
+      wrap.querySelectorAll('pre code').forEach(b => { try { hljs.highlightElement(b) } catch (e) { } });
+      try { renderMathInElement(wrap, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }) } catch (e) { }
+      let chipsHtml = '';
+      if (chips.length) {
+        chipsHtml += '<div class="mt-4 space-y-2">'; let cur = null;
+        chips.forEach(c => {
+          if (c.type === 'group' && c.groupMsg !== cur) { cur = c.groupMsg; chipsHtml += `<div class="text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-3"><i class='bx bx-bulb text-brand-500'></i>${esc(c.groupMsg)}</div>` }
+          else if (c.type === 'follow') { cur = null; chipsHtml += `<div class="text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-3"><i class='bx bx-right-arrow-circle text-brand-500'></i>Continue</div>` }
+          chipsHtml += `<div class="flex flex-wrap gap-2"><button onclick="quickPrompt(this.dataset.q)" data-q="${esc(c.query)}" class="chip text-xs px-3.5 py-2 rounded-lg border border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 hover:bg-brand-100 dark:hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 font-medium flex items-center gap-1.5"><i class='bx ${c.type === 'follow' ? 'bx-right-arrow-circle' : 'bx-arrow-to-right'} text-sm'></i>${esc(c.label)}</button></div>`
+        });
+        chipsHtml += '</div>';
+      }
+      return '<div class="md-content">' + wrap.innerHTML + '</div>' + chipsHtml;
+    }
+    function galleryHtml(images) {
+      if (!images || !images.length) return '';
+      return `<div class="img-grid">${images.map(i => `<div class="ai-img-card"><img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy"/><div class="cap">${esc(i.alt)}</div></div>`).join('')}</div>`;
+    }
+    function agentLogHtml(log, plan, key) {
+      if (!log || !log.length) return '';
+      const open = expandedLogs.has(key);
+      const planChips = (plan && plan.length) ? `<div class="mb-1">${plan.map(p => `<span class="plan-chip"><i class='bx bx-cog'></i>${esc(p.skill)}</span>`).join('')}</div>` : '';
+      const entries = log.map(e => `
+    <div class="log-entry">
+      <div class="flex items-center gap-2 font-mono text-[11px]">
+        <span class="px-1.5 py-0.5 rounded font-bold ${e.method === 'POST' ? 'bg-purple-500/20 text-purple-500' : 'bg-emerald-500/20 text-emerald-500'}">${e.method}</span>
+        <span class="flex-1 break-all text-[10px]">${esc(e.url)}</span>
+        <span class="${String(e.status).startsWith('2') ? 'text-emerald-500' : 'text-red-500'} font-bold">${e.status}</span>
+        <span class="text-slate-400">${e.ms}ms</span>
+      </div>
+      ${e.label ? `<div class="text-[10px] text-slate-500 mt-0.5">${esc(e.label)}</div>` : ''}
+      ${e.preview ? `<details class="mt-1"><summary class="text-[10px] text-slate-400 cursor-pointer hover:text-brand-500">expand</summary><pre class="text-[10px] mt-1 p-2 rounded bg-black/10 dark:bg-white/5 overflow-x-auto max-h-40">${esc(e.preview)}</pre></details>` : ''}
+    </div>`).join('');
+      return `<button data-logtoggle class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-brand-500 transition"><i class='bx ${open ? 'bx-chevron-up' : 'bx-chevron-down'} text-sm'></i><i class='bx bx-radar text-sm'></i> Activity (${log.length})</button>
+  <div data-logpanel class="${open ? '' : 'hidden'} mt-1 max-h-64 overflow-y-auto scroll-thin rounded-lg border border-slate-200 dark:border-slate-700 p-2">${planChips}${entries}</div>`;
+    }
+
+    /* ============ SESSIONS & MESSAGES ============ */
+    function renderSessions() {
+      const list = document.getElementById('sessionList'); list.innerHTML = '';
+      if (!sessions.length) { list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No chats</div>'; return }
+      sessions.forEach(s => {
+        const el = document.createElement('div');
+        el.className = `sb-item group px-3 py-2.5 rounded-lg cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-2 transition ${s.id === activeId ? 'active' : ''}`;
+        el.innerHTML = `<i class='bx bx-message-rounded text-base shrink-0'></i><span class="flex-1 truncate text-sm">${esc(s.title)}</span><button class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500 hover:text-white transition shrink-0" data-del="${s.id}"><i class='bx bx-trash text-sm'></i></button>`;
+        el.addEventListener('click', e => {
+          if (e.target.closest('[data-del]')) { e.stopPropagation(); if (confirm('Delete?')) { sessions = sessions.filter(x => x.id !== s.id); if (activeId === s.id) activeId = sessions[0]?.id || null; save(); renderSessions(); renderMessages(); updateStats(); closeSidebar() } return }
+          activeId = s.id; save(); renderSessions(); renderMessages(); updateStats(); closeSidebar()
+        });
+        list.appendChild(el)
+      });
+    }
+    function renderMessages() {
+      const box = document.getElementById('messages'); box.innerHTML = '';
+      const s = getSession();
+      document.getElementById('chatTitle').textContent = s?.title || 'No session';
+      document.getElementById('memUsage').textContent = `Memory: ${Math.min(s?.messages?.length || 0, config.memory)} / ${config.memory}`;
+      if (!s || !s.messages.length) {
+        box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center pb-20">
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white text-4xl mb-5 shadow-xl shadow-brand-500/30"><i class='bx bxs-bolt-circle'></i></div>
+      <h1 class="text-2xl font-bold mb-2">Qoukka ready</h1>
+      <p class="text-slate-500 dark:text-slate-400 text-sm max-w-md">Agentic AI with 20+ live APIs. Try: "weather in Tokyo + photos"</p>
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
+        ${["Weather in Tokyo", "Bitcoin price", "Show me photos of mountains", "Define serendipity", "Tell me a joke"].map(q =>
+          `<button onclick="quickPrompt(this.dataset.q)" data-q="${esc(q)}" class="text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:border-brand-500/30 text-sm transition"><span class="text-brand-500 mr-1">⚡</span>${esc(q)}</button>`).join('')}
+      </div></div>`;
+        return;
+      }
+      s.messages.forEach((raw, idx) => {
+        const m = normalizeMsg(raw); const isUser = m.role === 'user';
+        const wrap = document.createElement('div');
+        wrap.className = `flex gap-3 ${isUser ? 'flex-row-reverse' : ''} group`;
+        if (isUser) {
+          wrap.innerHTML = `<div class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-white shadow-md bg-gradient-to-br from-emerald-500 to-teal-600"><i class='bx bx-user text-sm'></i></div>
+      <div class="flex-1 min-w-0 flex flex-col items-end">
+        <div class="max-w-3xl bg-brand-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm shadow-sm">${esc(m.content).replace(/\n/g, '<br>')}</div>
+        <div class="flex items-center gap-1 mt-1.5 opacity-0 group-hover:opacity-100 transition">
+          <button data-copy class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500"><i class='bx bx-copy text-sm'></i></button>
+          <button data-edit class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500"><i class='bx bx-edit text-sm'></i></button>
+        </div></div>`;
+        } else {
+          const versions = m.versions, ai = m.activeVersionIdx, av = versions[ai];
+          const key = m.id + ':' + ai;
+          let rendered;
+          if (m.streaming) rendered = av.content ? renderContent(av.content) : '<div class="typing-dot py-1"><span></span><span></span><span></span></div>';
+          else rendered = av.html || renderContent(av.content || '');
+          let verCtrls = '';
+          if (versions.length > 1) {
+            verCtrls = `<div class="flex items-center gap-1 mt-2">
+        <button data-vprev class="touch-btn rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 disabled:opacity-30" ${ai <= 0 ? 'disabled' : ''}><i class='bx bx-chevron-left text-sm'></i></button>
+        <div class="flex gap-1">${versions.map((_, vi) => `<div class="ver-btn ${vi === ai ? 'active' : ''}" data-vswitch="${vi}">${vi + 1}</div>`).join('')}</div>
+        <button data-vnext class="touch-btn rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 disabled:opacity-30" ${ai >= versions.length - 1 ? 'disabled' : ''}><i class='bx bx-chevron-right text-sm'></i></button>
+        <span class="text-[10px] text-slate-400 ml-1 font-mono">${ai + 1}/${versions.length}</span></div>`
+          }
+          wrap.innerHTML = `<div class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-white shadow-md bg-gradient-to-br from-brand-500 to-purple-600"><i class='bx bxs-bolt text-sm'></i></div>
+      <div class="flex-1 min-w-0 max-w-3xl">
+        <div data-bubble class="text-sm md:text-[15px]">${rendered}</div>
+        ${m.streaming ? '' : agentLogHtml(av.agentLog, av.plan, key)}
+        ${verCtrls}
+        <div class="flex items-center gap-1 mt-1.5 opacity-0 group-hover:opacity-100 transition">
+          <button data-copy class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500"><i class='bx bx-copy text-sm'></i></button>
+          <button data-regen class="touch-btn rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500"><i class='bx bx-refresh text-sm'></i></button>
+          ${av.usage ? `<span class="text-[10px] text-slate-400 font-mono ml-1">${av.usage.total_tokens || '?'}tok · ${av.latency || 0}ms</span>` : ''}
+        </div></div>`;
+          wrap.querySelector('[data-logtoggle]')?.addEventListener('click', () => {
+            const panel = wrap.querySelector('[data-logpanel]');
+            const open = panel.classList.toggle('hidden') === false;
+            if (open) expandedLogs.add(key); else expandedLogs.delete(key);
+            wrap.querySelector('[data-logtoggle] i').className = `bx ${open ? 'bx-chevron-up' : 'bx-chevron-down'} text-sm`
+          });
+        }
+        wrap.querySelector('[data-copy]')?.addEventListener('click', () => { navigator.clipboard.writeText(isUser ? (m.content || '') : (m.versions[m.activeVersionIdx]?.content || '')); toast('Copied') });
+        wrap.querySelector('[data-edit]')?.addEventListener('click', () => editUserMsg(idx));
+        wrap.querySelector('[data-regen]')?.addEventListener('click', () => regenerateMsg(idx));
+        wrap.querySelector('[data-vprev]')?.addEventListener('click', () => switchVersion(idx, -1));
+        wrap.querySelector('[data-vnext]')?.addEventListener('click', () => switchVersion(idx, 1));
+        wrap.querySelectorAll('[data-vswitch]').forEach(b => b.addEventListener('click', () => switchVersion(idx, parseInt(b.dataset.vswitch))));
+        box.appendChild(wrap)
+      });
+      requestAnimationFrame(() => box.scrollTop = box.scrollHeight);
+    }
+    function switchVersion(idx, dir) { const s = getSession(); if (!s) return; const m = normalizeMsg(s.messages[idx]); if (!m || m.role === 'user') return; let n = (dir >= 0) ? dir : m.activeVersionIdx + dir; if (n < 0 || n >= m.versions.length) return; m.activeVersionIdx = n; save(); renderMessages() }
+    function editUserMsg(idx) { const s = getSession(); if (!s) return; const v = prompt('Edit:', s.messages[idx].content); if (v === null) return; s.messages = s.messages.slice(0, idx); save(); runTurn(v) }
+    function regenerateMsg(idx) { const s = getSession(); if (!s) return; const prev = s.messages[idx - 1]; s.messages = s.messages.slice(0, idx); save(); if (prev && prev.role === 'user') runTurn(prev.content, true) }
+    function quickPrompt(t) { document.getElementById('input').value = t; document.getElementById('chatForm').requestSubmit() }
+    function newSession() { const s = { id: uid(), title: 'New chat', created: Date.now(), messages: [], stats: { totalTokens: 0, totalLatency: 0, turns: 0, apiCalls: 0 } }; sessions.unshift(s); activeId = s.id; save(); renderSessions(); renderMessages(); updateStats(); closeSidebar() }
+
+    /* FIX 3: null-safe stats */
+    function updateStats() {
+      const s = getSession();
+      document.getElementById('ssTurns').textContent = s?.stats?.turns || 0;
+      document.getElementById('ssTokens').textContent = s?.stats?.totalTokens || 0;
+      document.getElementById('ssLatency').textContent = (s?.stats?.turns) ? Math.round((s.stats.totalLatency || 0) / s.stats.turns) + 'ms' : '—';
+      let tv = 0; (s?.messages || []).forEach(m => { if (Array.isArray(m.versions)) tv += m.versions.length });
+      document.getElementById('ssVersions').textContent = tv;
+      document.getElementById('ssApis').textContent = s?.stats?.apiCalls || 0;
+      document.getElementById('ssMsgs').textContent = s?.messages?.length || 0;
+    }
+
+    /* ============ TURN PIPELINE ============ */
+    /* FIX 2: guaranteed session + arrays before any .messages access */
+    async function runTurn(userText, skipPush) {
+      if (!getSession()) newSession();
+      const s = getSession();
+      if (!Array.isArray(s.messages)) s.messages = [];
+      if (!s.stats) s.stats = { totalTokens: 0, totalLatency: 0, turns: 0, apiCalls: 0 };
+      if (!skipPush) { s.messages.push({ role: 'user', content: userText, time: Date.now(), id: uid() }); if (s.title === 'New chat') s.title = userText.slice(0, 50) }
+      const msg = { role: 'assistant', content: '', time: Date.now(), id: uid(), versions: [{ id: uid(), content: '', html: '', latency: 0, usage: null, agentLog: [], plan: [], time: Date.now() }], activeVersionIdx: 0, streaming: true };
+      s.messages.push(msg);
+      save(); renderMessages(); renderSessions(); updateStats();
+      const bubble = document.getElementById('messages').children[s.messages.length - 1]?.querySelector('[data-bubble]');
+      document.getElementById('sendBtn').disabled = true; document.getElementById('stopBtn').classList.remove('hidden');
+      abortCtrl = new AbortController();
+      const log = []; let plan = []; let images = [];
+      const onStatus = t => { document.getElementById('chatSub').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block animate-pulse"></span> ${esc(t)}` };
+
+      try {
+        if (config.agentMode) plan = detectPlan(userText);
+        let context = '';
+        if (plan.length) {
+          const res = await executePlan(plan, onStatus);
+          log.push(...res.logs); context = res.context; images = res.images;
+          s.stats.apiCalls = (s.stats.apiCalls || 0) + res.logs.length;
+        }
+        const history = [{ role: 'system', content: config.system + HIDDEN_PROTOCOL }];
+        const recent = s.messages.slice(0, -1).slice(-config.memory);
+        recent.forEach(mm => { if (mm.role === 'user') history.push({ role: 'user', content: mm.content }); else { const nm = normalizeMsg(mm); history.push({ role: 'assistant', content: nm.versions[nm.activeVersionIdx]?.content || '' }) } });
+        let finalUser = userText;
+        if (context) finalUser += `\n\n[LIVE DATA — fetched by client; authoritative]\n${context}\n\n[Use LIVE DATA to answer. Format with tables.]`;
+        history.push({ role: 'user', content: finalUser });
+
+        onStatus('🧠 Formatting…');
+        const payload = { model: config.model, messages: history, temperature: parseFloat(config.temperature), stream: !!config.stream };
+        if (config.maxTokens) payload.max_tokens = parseInt(config.maxTokens);
+        if (config.topP != null) payload.top_p = parseFloat(config.topP);
+        const t0 = performance.now();
+        const res = await fetch(config.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + config.apiKey }, body: JSON.stringify(payload), signal: abortCtrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+        log.push({ method: 'POST', url: config.endpoint, status: res.status, ms: Math.round(performance.now() - t0), label: 'llm-format', preview: `model=${config.model} · msgs=${history.length}${plan.length ? ' · +LIVE_DATA' : ''}` });
+        let text = '', usage = null;
+        if (config.stream && res.headers.get('content-type')?.includes('text/event-stream')) {
+          const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+          while (true) {
+            const { value, done } = await reader.read(); if (done) break; buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+            for (const line of lines) {
+              const l = line.trim(); if (!l.startsWith('data:')) continue; const d = l.slice(5).trim(); if (d === '[DONE]') continue;
+              try {
+                const j = JSON.parse(d); const delta = j.choices?.[0]?.delta?.content || '';
+                if (delta) { text += delta; if (bubble) bubble.innerHTML = renderContent(text); document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight }
+                if (j.usage) usage = j.usage
+              } catch (e) { }
+            }
+          }
+        } else { const j = await res.json(); text = j.choices?.[0]?.message?.content || ''; usage = j.usage; if (bubble) bubble.innerHTML = renderContent(text) }
+        const totalMs = Math.round(performance.now() - t0);
+
+        let html = renderContent(text);
+        if (images.length && !/<img/i.test(html)) html += galleryHtml(images);
+        const av = { id: uid(), content: text, html, latency: totalMs, usage: usage || { total_tokens: text.split(/\s+/).length }, agentLog: log, plan, time: Date.now() };
+        msg.versions = [av]; msg.activeVersionIdx = 0; msg.content = text; msg.streaming = false;
+        s.stats.turns++; s.stats.totalLatency += totalMs; s.stats.totalTokens += (av.usage.total_tokens || 0);
+        save();
+        document.getElementById('chatSub').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ready`;
+        renderMessages(); updateStats();
+      } catch (err) {
+        const ec = '⚠️ ' + err.message;
+        log.push({ method: '—', url: String(err.message).slice(0, 120), status: 'ERR', ms: 0, label: 'error', preview: null });
+        msg.versions = [{ id: uid(), content: ec, html: esc(ec), latency: 0, usage: null, agentLog: log, plan, time: Date.now() }];
+        msg.content = ec; msg.streaming = false;
+        document.getElementById('chatSub').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span> error`;
+        save(); renderMessages(); updateStats();
+      } finally {
+        abortCtrl = null; document.getElementById('sendBtn').disabled = false; document.getElementById('stopBtn').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const inp = document.getElementById('input'); const t = inp.value.trim(); if (!t) return; inp.value = ''; inp.style.height = 'auto'; runTurn(t) });
+    document.getElementById('stopBtn').onclick = () => abortCtrl?.abort();
+    document.getElementById('newChatBtn').onclick = newSession;
+    document.getElementById('clearBtn').onclick = () => { const s = getSession(); if (!s || !confirm('Clear all messages?')) return; s.messages = []; s.stats = { totalTokens: 0, totalLatency: 0, turns: 0, apiCalls: 0 }; save(); renderMessages(); renderSessions(); updateStats() };
+    document.getElementById('deleteBtn').onclick = () => { const s = getSession(); if (!s || !confirm('Delete session?')) return; sessions = sessions.filter(x => x.id !== s.id); activeId = sessions[0]?.id || null; save(); renderSessions(); renderMessages(); updateStats(); if (!sessions.length) newSession() };
+    document.getElementById('exportBtn').onclick = () => { const s = getSession(); if (!s) return toast('Nothing to export'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' })); a.download = `${s.title.replace(/[^\w]+/g, '_')}.json`; a.click(); toast('Exported') };
+    const input = document.getElementById('input');
+    input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 192) + 'px' });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('chatForm').requestSubmit() } });
+
+    /* ============ SETTINGS ============ */
+    function toggleSettings() { document.getElementById('settingsModal').classList.toggle('hidden'); if (!document.getElementById('settingsModal').classList.contains('hidden')) fillSettings() }
+    function fillSettings() {
+      document.getElementById('cfgEndpoint').value = config.endpoint;
+      document.getElementById('cfgKey').value = config.apiKey;
+      document.getElementById('cfgPexels').value = config.pexelsKey || '';
+      document.getElementById('cfgModel').value = config.model;
+      document.getElementById('cfgMemory').value = config.memory;
+      document.getElementById('cfgTemp').value = config.temperature; document.getElementById('tempVal').textContent = config.temperature;
+      document.getElementById('cfgTopP').value = config.topP ?? 0.95; document.getElementById('topPVal').textContent = config.topP ?? 0.95;
+      document.getElementById('cfgMaxTok').value = config.maxTokens || 4096;
+      document.getElementById('cfgStream').checked = !!config.stream;
+      document.getElementById('cfgAgent').checked = !!config.agentMode;
+      document.getElementById('cfgSystem').value = config.system;
+    }
+    document.getElementById('settingsBtn').onclick = toggleSettings;
+    document.getElementById('cfgTemp').addEventListener('input', e => document.getElementById('tempVal').textContent = e.target.value);
+    document.getElementById('cfgTopP').addEventListener('input', e => document.getElementById('topPVal').textContent = e.target.value);
+    function resetSystemPrompt() { document.getElementById('cfgSystem').value = DEFAULT_SYSTEM; toast('Reset') }
+    function saveSettings() {
+      config = { endpoint: document.getElementById('cfgEndpoint').value.trim(), apiKey: document.getElementById('cfgKey').value.trim(), pexelsKey: document.getElementById('cfgPexels').value.trim(), model: document.getElementById('cfgModel').value.trim(), memory: parseInt(document.getElementById('cfgMemory').value) || 20, temperature: parseFloat(document.getElementById('cfgTemp').value), topP: parseFloat(document.getElementById('cfgTopP').value), maxTokens: parseInt(document.getElementById('cfgMaxTok').value) || 4096, stream: document.getElementById('cfgStream').checked, agentMode: document.getElementById('cfgAgent').checked, system: document.getElementById('cfgSystem').value };
+      localStorage.setItem(LS.cfg, JSON.stringify(config)); toggleSettings(); toast('Saved');
+    }
+    function wipeAllData() { if (!confirm('Delete ALL data?')) return; Object.values(LS).forEach(k => localStorage.removeItem(k)); location.reload() }
+
+    /* ============ INIT (FIX 4: repair every session before render) ============ */
+    sessions.forEach(s => {
+      if (!Array.isArray(s.messages)) s.messages = [];
+      if (!s.stats) s.stats = { totalTokens: 0, totalLatency: 0, turns: 0, apiCalls: 0 };
+      if (!s.title) s.title = 'New chat';
+      s.messages.forEach(normalizeMsg);
+    });
+    save();
+    if (!sessions.length || !getSession()) newSession(); else { renderSessions(); renderMessages(); updateStats() }
+    input.focus();
+  </script>
+</body>
+
+</html>
